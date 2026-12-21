@@ -36,6 +36,7 @@ Template for each release. Keep the headings in this order and leave out the emp
 - Go SDK: `Spaces.Update` renames a Space or changes its description, external id, extraction settings or `RequireIfMatchForAgents` (`PATCH /v2/spaces/{space_id}`), as the TypeScript and Python SDKs already do.
 - Go SDK: `SearchParams.Output` (`"memories"` returns the memory statements the hits stand for, in `SearchResult.Memories`) and `Weights` on `ContextParams` and `AnswerParams`, as the TypeScript and Python SDKs have them.
 - Go SDK: `Files.Versions(path, params)` lists a file's versions by path (`GET /v2/spaces/{space_id}/files/versions`), newest first, as the TypeScript SDK's `files.versions` does.
+- Examples: `examples/timneh-preview` previews one Timneh note sentence as a first `mira.files.write` offline: cancel builds no request, and a changed or inactive entry is skipped.
 
 ### Changed
 
