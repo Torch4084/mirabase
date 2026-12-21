@@ -44,6 +44,9 @@ Template for each release. Keep the headings in this order and leave out the emp
   project that has both `CLAUDE.md` and `.claude/CLAUDE.md` stops the run before anything is sent.
 - `@mirabase/migrate` recognises a Claude Code project folder (one with a `CLAUDE.md`, `CLAUDE.local.md`,
   `.claude/CLAUDE.md` or a rule in `.claude/rules/` at its root) without being told the source.
+- TypeScript and Python SDKs: `changes.list` and `changes.watch` take the change-feed filters `actorId`/`actor_id`,
+  `excludeActor`/`exclude_actor`, `sessionId`/`session_id` and `connectionId`/`connection_id`, and `changes.activity`
+  takes the first three, so an agent can skip its own writes with `excludeActor: "me"` / `exclude_actor="me"`.
 
 ### Changed
 
