@@ -84,11 +84,12 @@ In a new shell, back in the disposable repository, load the agent's read-only ke
 
 ```bash
 . "$HOME/.config/mirabase/agent-grape-demo.env"
-codex mcp add mirabase --url "$MIRABASE_API_URL/mcp" --bearer-token-env-var AGENT_KEY
+codex mcp add mirabase-demo --url "$MIRABASE_API_URL/mcp" --bearer-token-env-var AGENT_KEY
 ```
 
 `codex mcp add` stores the variable name, not the key, so start Codex from this shell. The client now has two separate
-servers: `grape` over stdio (from step 1) and `mirabase` over HTTP (this step).
+servers: `grape` over stdio (from step 1) and `mirabase-demo` over HTTP (this step). The name is not `mirabase` on
+purpose: `codex mcp add` replaces an entry of the same name without asking, and a reader may already have one.
 
 Ask the same question again, in the same client:
 
@@ -152,14 +153,17 @@ that someone already edited. An agent that asks both can point at both sources b
 ## Cleanup
 
 ```bash
-codex mcp remove mirabase
-# in the Mirabase checkout:
+codex mcp remove mirabase-demo
+# in the Mirabase checkout, while the starter still runs:
+./scripts/self-host.sh console --starter          # Keys: revoke the grape-demo key
 docker compose -f compose.quickstart.yml down     # keeps the starter's data
+rm ~/.config/mirabase/agent-grape-demo.env
 ```
 
-Revoke the test key in the console (`./scripts/self-host.sh console --starter`, Keys), or delete the starter's data
-and key with `docker compose -f compose.quickstart.yml down -v`. Delete the disposable repository when you are done
-with it.
+Revoke the key in the console before `down`: the console reads its own key from the running engine, so it cannot open
+once the starter is stopped. Delete the agent's file too: it still holds the key, and `agent` refuses to run again
+while it exists. To delete the starter's data and every key with it, replace `down` with `down -v` and delete the file
+the same way. Delete the disposable repository when you are done with it.
 
 ## Versions
 
