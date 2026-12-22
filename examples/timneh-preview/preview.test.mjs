@@ -61,6 +61,15 @@ test("skips an entry whose version changed since the preview", async () => {
   assert.deepEqual(result, { decision: "skip", reason: "changed", write: null });
 });
 
+test("skips an entry archived after the preview, at the same version", async () => {
+  const { node, preview } = await previewOf();
+  node.replace(entryId, { ...selectedNote, entry: { ...selectedNote.entry, status: "archived" } });
+
+  const result = await decide({ node, entryId, preview, decision: "approve" });
+
+  assert.deepEqual(result, { decision: "skip", reason: "inactive", write: null });
+});
+
 test("skips an archived entry", async () => {
   const archived = { ...selectedNote, entry: { ...selectedNote.entry, status: "archived" } };
   const { node, preview } = await previewOf([archived, controlNote]);

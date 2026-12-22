@@ -14,7 +14,8 @@ node --test examples/timneh-preview/preview.test.mjs
 `preview.mjs` exports:
 
 - `previewEntry({ node, entryId, sentence })` reads the entry (the SDK's `getEntry(id)` shape, `{ entry, versions }`)
-  and returns only the selected sentence and the destination Space and path. An entry that is not active is skipped.
+  and returns only the entry's `status` and `version`, the selected sentence and the destination Space and path. An
+  entry that is not active is skipped (`skipped: "inactive"`).
 - `decide({ node, entryId, preview, decision })` is the consent step. `cancel` returns `write: null`; `approve`
   re-reads the entry and returns `write: null` again if it is no longer active or its version changed since the
   preview. Otherwise `write` has exactly the `mira.files.write` arguments: `space_id`, `path`, `content` and
