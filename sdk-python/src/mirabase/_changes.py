@@ -121,9 +121,11 @@ class Changes(Resource):
 
         ``actor_id`` keeps only changes by that principal (its id, or ``me``), ``exclude_actor`` leaves
         one out (``exclude_actor="me"`` skips the caller's own writes) and ``session_id`` keeps only
-        writes sent with that session. They filter the main line only: with ``branch`` they are 422, and
-        so is ``actor_id`` equal to ``exclude_actor``. ``connection_id`` keeps only changes written
-        through that connection, as ``written_by`` shows it; it is not accepted on ``activity``.
+        writes sent with that session: only creates and updates carry a session, so deletes and moves
+        are not listed (filter those by actor). ``connection_id`` keeps only changes written through
+        that connection, as ``written_by`` shows it. They all filter the main line only: with
+        ``branch`` they are 422, and so is ``actor_id`` equal to ``exclude_actor``. ``connection_id``
+        is not accepted on ``activity``.
         """
         space = one_space(space, space_id)
         return self._ops.changes_list(

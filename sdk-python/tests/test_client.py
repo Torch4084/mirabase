@@ -893,12 +893,25 @@ class Watch(Base):
     def test_filters_ride_on_every_poll(self) -> None:
         self.server.queue("GET", CHANGES, page("c1", 1))
         self.server.queue("GET", CHANGES, page("c2", 2))
-        stream = self.client().changes.watch(exclude_actor="me", connection_id="con_1")
+        stream = self.client().changes.watch(
+            actor_id="prn_1", exclude_actor="me", session_id="ses_1", connection_id="con_1"
+        )
         self.assertEqual(self.take(stream, 2), [1, 2])
-        for request in self.server.to("GET", CHANGES):
+        requests = self.server.to("GET", CHANGES)
+        self.assertEqual(len(requests), 2)
+        for request in requests:
+            self.assertEqual(request.query["actor_id"], "prn_1")
             self.assertEqual(request.query["exclude_actor"], "me")
+            self.assertEqual(request.query["session_id"], "ses_1")
             self.assertEqual(request.query["connection_id"], "con_1")
-            self.assertNotIn("actor_id", request.query)
+
+    def test_watch_sends_no_filter_it_is_not_given(self) -> None:
+        self.server.queue("GET", CHANGES, page("c1", 1))
+        stream = self.client().changes.watch()
+        self.take(stream, 1)
+        request = self.server.to("GET", CHANGES)[0]
+        for name in ("actor_id", "exclude_actor", "session_id", "connection_id"):
+            self.assertNotIn(name, request.query)
 
     def test_resumes_after_a_drop_a_5xx_and_a_429(self) -> None:
         self.server.queue("GET", CHANGES, page("c1", 1))
