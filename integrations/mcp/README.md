@@ -156,7 +156,7 @@ code) to match.
 | [DeepSeek Harness](hosts/deepseek-harness/) (since 0.11.5) | `mirabase.cordis.yml` | DeepSeek Harness (`dsh`), started from a shell that has the key variable (or with it in `~/.dsh/.env`) | dsh's MCP client README and memory-server guide, plus `dsh --dump-config` and a headless session on the [tested dsh version](../../docs/mcp.md#deepseek-harness) |
 | [Gemini CLI](hosts/gemini-cli/) | `settings.json` | Gemini CLI, started from a shell that has the key variable | Gemini CLI MCP server and configuration documentation |
 | [goose](hosts/goose/) | `config.yaml` | goose, started from a shell that has the key variable | goose configuration documentation, and a session on goose 1.64.0 |
-| [Cline](hosts/cline/) | `cline_mcp_settings.json` | Cline in the editor or the `cline` CLI, started from a shell that has the key variable | Cline MCP documentation |
+| [Cline](hosts/cline/) | `cline_mcp_settings.json` | Cline in the editor, started from a shell that has the key variable, or the `cline` CLI with the key itself in its settings file | Cline MCP documentation |
 | [Claude Desktop](hosts/claude-desktop/) | `claude_desktop_config.json` | Claude Desktop, and Node.js for `npx`, which downloads `mcp-remote` from npm on first start | the `mcp-remote` README (pinned to 0.16.6) |
 | Claude on the web ([claude.ai](https://claude.ai/customize/connectors)) | None: add a custom connector with the address; sign in on Mirabase Cloud, or use the key for a self-hosted server ([docs/mcp.md](../../docs/mcp.md#hosted-chat-apps)) | Mirabase Cloud, or a server on a public `https` address: the connector connects from Anthropic's servers | claude.com/docs/connectors/custom/add-unlisted (read, not yet tried end to end) |
 

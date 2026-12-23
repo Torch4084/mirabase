@@ -466,10 +466,10 @@ the key. On `/mcp` goose shows a dotted tool name with underscores and a short h
 
 ### Cline
 
-What you need: Cline in the editor or the `cline` CLI, started from a shell where `AGENT_KEY` is exported. The CLI reads
-`~/.cline/data/settings/cline_mcp_settings.json` (`CLINE_MCP_SETTINGS_PATH` overrides it); the extension opens its own
-settings file from the MCP panel (Configure, Configure MCP Servers). Add this entry under `mcpServers` in each file you
-use, keeping your other servers:
+What you need: Cline in the editor or the `cline` CLI. Since Cline 4.0.0 both read
+`~/.cline/data/settings/cline_mcp_settings.json` (`CLINE_MCP_SETTINGS_PATH` overrides it for the CLI), the file the
+extension's MCP panel opens (Configure, Configure MCP Servers). Add this entry under `mcpServers`, keeping your other
+servers:
 
 ```json
 {
@@ -483,15 +483,24 @@ use, keeping your other servers:
 }
 ```
 
-`"type": "streamableHttp"` is required: without `type`, Cline falls back to the legacy SSE transport. Cline expands
-`${env:AGENT_KEY}` in the URL and the headers (from 3.43.0), so the file names the variable and never holds the key; if
-the variable is not set, the text stays as it is and the server answers `401`. The CLI saves the header it is given, so
-pass it in single quotes (`--header 'Authorization: Bearer ${env:AGENT_KEY}'`): in double quotes the shell replaces it
-with the key itself, which then lands in the file. The entry uses `/mcp`, whose tools are named `mira.*`; `/mcp/lean` is
+`"type": "streamableHttp"` is required: without `type`, Cline falls back to the legacy SSE transport. The extension
+expands `${env:AGENT_KEY}` in the URL and the headers (from 3.43.0), so with it the file names the variable and never
+holds the key: export `AGENT_KEY` in the shell that starts Cline. If the variable is not set, the text stays as it is
+and the server answers `401`. The `cline` CLI does not expand it, so for the CLI put the key itself in the file, with a
+key limited to a single Space: the CLI runs tools without asking. An entry with the key in it works for both. One
+command adds the server from the CLI:
+
+```sh
+cline mcp add mirabase http://127.0.0.1:4010/mcp --transport http --header "Authorization: Bearer $AGENT_KEY" --yes
+```
+
+`--yes` is required, or it only opens a wizard, and the double quotes let the shell expand `$AGENT_KEY`: the CLI saves
+the header it is given and cannot expand it later. `cline "<prompt>"` runs tools without asking, even with an empty
+`autoApprove`; `--auto-approve false` stops that. The entry uses `/mcp`, whose tools are named `mira.*`; `/mcp/lean` is
 the six-tool list for memory and files (`mira_search`, `mira_save`, …), which costs an agent fewer tokens. For Mirabase
-Cloud use `https://api.mirabase.io/mcp` (or `/mcp/lean`) with the same header; a self-hosted server takes the address
-above and the agent's key. The [Cline guide](../integrations/mcp/hosts/cline/) covers both settings files, the short
-tool list and the key.
+Cloud use `https://api.mirabase.io/mcp` (or `/mcp/lean`) instead; a self-hosted server takes the address above and the
+agent's key. The [Cline guide](../integrations/mcp/hosts/cline/) covers the settings file, the short tool list and the
+key.
 
 ### Claude Desktop
 

@@ -1,28 +1,30 @@
 # Mirabase in Cline
 
-Cline runs in the editor and in the terminal, and the two read different settings files:
+Cline runs in the editor and in the terminal. Since Cline 4.0.0 both read the same settings file,
+`~/.cline/data/settings/cline_mcp_settings.json` (the extension moves settings from older locations there);
+`CLINE_MCP_SETTINGS_PATH` points the CLI at another file. The extension's MCP panel (the MCP Servers icon, the Configure
+tab, then Configure MCP Servers) opens that file too.
 
-- The `cline` CLI reads `~/.cline/data/settings/cline_mcp_settings.json`; `CLINE_MCP_SETTINGS_PATH` points it at
-  another file.
-- The extension opens its own MCP settings JSON: in the Cline panel, the MCP Servers icon, the Configure tab, then
-  Configure MCP Servers.
-
-Merge the `mirabase` entry of [`cline_mcp_settings.json`](cline_mcp_settings.json) under `mcpServers` in each file you
-use, keeping your other servers. Get a key for the agent (Mirabase Cloud: in the console; a self-hosted server: as in
-[docs/mcp.md](../../../../docs/mcp.md#give-the-agent-its-own-key)) and export it as `AGENT_KEY` in the shell that starts
-Cline. Cline expands `${env:AGENT_KEY}` in the URL and in header values (from 3.43.0), so the file names the variable
-and never holds the key. A variable that is not set is left as it is, and the server then answers `401`.
+Merge the `mirabase` entry of [`cline_mcp_settings.json`](cline_mcp_settings.json) under `mcpServers`, keeping your
+other servers.
 
 `"type": "streamableHttp"` matters: without `type`, Cline falls back to the legacy SSE transport.
 
-The config uses `/mcp/lean`, a short tool list for memory and files that costs the agent the fewest tokens per
-turn: `mira_search`, `mira_read`, `mira_save`, `mira_forget`, `mira_list_spaces` and `mira_history`. For every
-tool (branches, proposals, cited answers), change `/mcp/lean` to `/mcp`; its tools are named `mira.*`, the names
-the documentation, the plugin's skills and the Codex section use.
+**The key.** Get a key for the agent (Mirabase Cloud: in the console; a self-hosted server: as in
+[docs/mcp.md](../../../../docs/mcp.md#give-the-agent-its-own-key)) and give Cline a key of its own, limited to one Space,
+and a read-only one if it should only search.
 
-**Which key to give it.** Give Cline a key of its own, limited to one Space, and a read-only one if it should only
-search. `autoApprove` is empty, so Cline asks before each Mirabase tool call; add only tools you trust to run without
-asking.
+- **The extension** expands `${env:AGENT_KEY}` in the URL and in header values (from 3.43.0), so the file here names the
+  variable and never holds the key: export `AGENT_KEY` in the shell that starts Cline. A variable that is not set is
+  left as it is, and the server then answers `401`.
+- **The `cline` CLI** does not expand it: it sends `Bearer ${env:AGENT_KEY}` as it stands and gets a `401` as well. Put
+  the key itself in the file for the CLI, and keep that key limited to a single Space, because the CLI runs tools
+  without asking (below). An entry with the key in it works for both.
+
+The config uses `/mcp/lean`, a short tool list for memory and files that costs the agent the fewest tokens per turn:
+`mira_search`, `mira_read`, `mira_save`, `mira_forget`, `mira_list_spaces` and `mira_history`. For every tool (branches,
+proposals, cited answers), change `/mcp/lean` to `/mcp`; its tools are named `mira.*`, the names the documentation, the
+plugin's skills and the Codex section use.
 
 **Mirabase Cloud.** The file here points at Mirabase Cloud: keep `https://api.mirabase.io/mcp/lean`, or use
 `https://api.mirabase.io/mcp` for every tool, and the `Authorization` header with the agent's key.
@@ -30,18 +32,22 @@ asking.
 **Self-hosted server.** Replace `https://api.mirabase.io/mcp/lean` with your server's address and `/mcp/lean` or
 `/mcp`; on the starter that is `http://127.0.0.1:4010/mcp/lean`. Keep the `Authorization` header. A self-hosted server
 has no OAuth sign-in: issue the agent's key as in
-[docs/mcp.md](../../../../docs/mcp.md#give-the-agent-its-own-key) and give it to Cline through `AGENT_KEY`.
+[docs/mcp.md](../../../../docs/mcp.md#give-the-agent-its-own-key).
 
-From the CLI you can add the same server with one command. Use single quotes: in double quotes the shell replaces
-`${env:AGENT_KEY}` with the key itself before Cline sees it, and the key lands in the file.
+**From the CLI.** One command adds the server:
 
 ```sh
-cline mcp add mirabase http://127.0.0.1:4010/mcp --transport http --header 'Authorization: Bearer ${env:AGENT_KEY}'
+cline mcp add mirabase http://127.0.0.1:4010/mcp --transport http --header "Authorization: Bearer $AGENT_KEY" --yes
 ```
+
+`--yes` is required: without it Cline only opens a wizard. The double quotes matter here: the shell expands
+`$AGENT_KEY`, and the CLI saves the header it is given (it cannot expand it later), so the key itself lands in the
+file. `cline "<prompt>"` runs tools without asking, even with an empty `autoApprove`; pass `--auto-approve false` to
+make it ask first.
 
 Never commit a config with the key itself in it, only with the variable name, as this file does. If a key was
 committed or shared anyway, revoke it ([A key leaked](../../../../docs/troubleshooting.md#a-key-leaked)).
 
-Format: `mcpServers.<name>` with `type: streamableHttp`, `url` and `headers`; `${env:VAR}` is expanded in `env`,
-`headers`, `url` and `args` from Cline 3.43.0 (Cline MCP documentation and
+Format: `mcpServers.<name>` with `type: streamableHttp`, `url` and `headers`; the extension expands `${env:VAR}` in
+`env`, `headers`, `url` and `args` from Cline 3.43.0 (Cline MCP documentation and
 [cline/cline#3129](https://github.com/cline/cline/issues/3129), read 2026-12-23).
